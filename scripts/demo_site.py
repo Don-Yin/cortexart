@@ -76,7 +76,7 @@ def gallery(rows: list[list[str]], mesh: Path, out: Path, cell: int = 250) -> No
                 ys, xs = np.nonzero(np.asarray(im)[..., 3] > 0)
                 im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
                 im.thumbnail((cell - 24, cell - 24), Image.Resampling.LANCZOS)
-                x, y = c * cell, r * (cell + 44)
+                x, y = c * cell + (sheet.width - len(row) * cell) // 2, r * (cell + 44)   # a short row is centred
                 sheet.paste(im, (x + (cell - im.width) // 2, y + 12 + (cell - 24 - im.height) // 2), im)
                 draw.text((x + cell / 2, y + cell + 2), s, fill="black", font=font, anchor="ma")
     out.parent.mkdir(exist_ok=True)
