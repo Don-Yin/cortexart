@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "three": ["./external/molart/node_modules/@types/three"],
+      "three/*": ["./external/molart/node_modules/@types/three/*"],
+      "@molart/*": ["./external/molart/src/*"]
+    }
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortexart"
+version = "0.1.0"
+description = "Brains drawn the way anatomists, printmakers, painters and scanners have drawn them, on MolArt's renderer."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Don Yin"}]
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pillow", "pyvista"]
+
+[project.optional-dependencies]
+neuro = ["nibabel", "nilearn"]
+
+[project.urls]
+Homepage = "https://don-yin.github.io/cortexart/"
+Source = "https://github.com/Don-Yin/cortexart"
+
+[tool.setuptools.packages.find]
+where = ["python"]

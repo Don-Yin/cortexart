@@ -1,0 +1,10 @@
+dist/
+.vite-cache/
+__pycache__/
+*.egg-info/
+.ruff_cache/
+external/molart
+.results/
+.intermediates/
+pyrightconfig.json
+dist-*/

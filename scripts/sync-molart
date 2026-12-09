@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# MolArt at the reviewed commit in external/molart, with its packages (vite, three, playwright-core).
+# cortexart reads MolArt's renderer source from there and never edits it.
+set -euo pipefail
+PIN=4f524aa5962f0e22008a2922526ff17d42b298f4   # 2026-11-26
+DIR="$(cd "$(dirname "$0")/.." && pwd)/external/molart"
+if [ ! -e "$DIR" ]; then
+  git clone --quiet https://github.com/martin-steinegger/molart "$DIR"
+fi
+if [ "$(git -C "$DIR" rev-parse HEAD)" != "$PIN" ]; then
+  git -C "$DIR" fetch --quiet origin
+  git -C "$DIR" checkout --quiet --detach "$PIN"
+fi
+if [ ! -d "$DIR/node_modules/vite" ]; then
+  (cd "$DIR" && npm ci --no-audit --no-fund)
+fi
+echo "MolArt $PIN in $DIR"

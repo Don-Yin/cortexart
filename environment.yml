@@ -1,0 +1,15 @@
+name: cortexart
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - nodejs>=22
+  - numpy
+  - scipy
+  - pillow
+  - pyvista
+  - nibabel
+  - nilearn
+  - matplotlib
+  - pyinstrument
+  - pip
