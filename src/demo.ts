@@ -7,7 +7,7 @@ interface Api {
   themes: [string, string[]][];   // style ids by theme, the tones first
   setTone(spec: string): void;
   setView(v: { dir: number[]; up: number[]; fitMm?: number }): void;
-  describe(spec: string): { label: string; technique: string };
+  describe(spec: string): { label: string };
 }
 
 const WIDE = '(min-width: 960px)', PANEL = 432;   // px: four thumbnails across, as most themes have four styles
@@ -18,8 +18,6 @@ const CSS = `
 .ca-about { max-width: 640px; pointer-events: auto; }
 .ca-about p { margin: 0; }
 .ca-about .ca-name { font-weight: 600; }
-.ca-about .ca-tech { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
-.ca-about .ca-tech.ca-open { -webkit-line-clamp: unset; }
 .ca-tools { display: flex; gap: 8px; pointer-events: auto; }
 .ca-icon { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1px solid var(--border);
   border-radius: var(--radius); background: var(--bg); color: var(--fg); cursor: pointer; padding: 0; }
@@ -89,8 +87,8 @@ export function mount(api: Api) {
   document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }));
   const ui = el('div', 'ca');
   const top = el('div', 'ca-top'), about = el('div', 'ca-about'), tools = el('div', 'ca-tools');
-  const name = el('p', 'ca-name'), tech = el('p', 'ca-tech');
-  about.append(name, tech);
+  const name = el('p', 'ca-name');
+  about.append(name);
   const reset = el('button', 'ca-icon');
   reset.append(resetIcon());
   reset.setAttribute('aria-label', 'reset view');
@@ -108,9 +106,7 @@ export function mount(api: Api) {
   let jumped: [HTMLElement, HTMLElement] | undefined;   // a tapped theme stays current until the strip is touched
   const select = (spec: string) => {
     api.setTone(spec);
-    const d = api.describe(spec);
-    name.textContent = d.label;
-    tech.textContent = d.technique;
+    name.textContent = api.describe(spec).label;
     for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.spec === spec));
   };
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -175,7 +171,6 @@ export function mount(api: Api) {
     api.setView({ ...VIEW, fitMm: innerHeight / 2 / pxPerMm });
   };
   reset.onclick = fit;
-  tech.onclick = () => { tech.classList.toggle('ca-open'); fit(); };   // the whole description
   addEventListener('resize', fit);
   fit();
   select(api.themes[0][1][0]);

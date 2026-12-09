@@ -20,11 +20,6 @@ const dir = q.get('mesh') ?? './mesh';
 
 // ---------- styles: frosted tones (brain-<tone>), cortexart's own styles, and three MolArt styles that keep the folds ----------
 const MOLART_KEPT = ['davinci', 'schiele', 'klimt'];
-const MOLART_NOTES: Record<string, string> = {   // MolArt's own descriptions speak of helices and strands
-  davinci: 'MolArt\'s da Vinci, unchanged: sepia pen study, hatching that builds up in the shadows, lit folds left as paper.',
-  schiele: 'MolArt\'s Schiele, unchanged: nervous dark contour and pale washes.',
-  klimt: 'MolArt\'s Klimt, unchanged: hammered gold leaf.',
-};
 for (const [k, t] of Object.entries(PRESETS)) registerStyle(brainStyle(`brain-${k}`, t));
 for (const s of STYLES) registerStyle(s);
 const NAMED = [...STYLES.map((s) => s.id), ...MOLART_KEPT];
@@ -252,7 +247,7 @@ const api = {
     ['molart', MOLART_KEPT]] as [string, string[]][],
   describe: (spec: string) => {
     const st = getStyle(styleFor(spec));
-    return { label: PRESETS[spec] ? spec : MOLART_NOTES[spec] ? `MolArt ${st.label}` : st.label, technique: MOLART_NOTES[spec] ?? st.technique };
+    return { label: PRESETS[spec] ? spec : MOLART_KEPT.includes(spec) ? `MolArt ${st.label}` : st.label };
   },
   info: () => ({ ...meta, radiusUnits: radius }),
   setTone: (spec: string | Tone) => r.setStyle(getStyle(styleFor(spec))),
