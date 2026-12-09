@@ -8,3 +8,4 @@ external/molart
 .intermediates/
 pyrightconfig.json
 dist-*/
+videos/

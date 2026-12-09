@@ -3,9 +3,9 @@
 //        node scripts/render.mjs --styles    prints the page's style ids by theme, as JSON
 // job: {mesh, out, tone?, view: {dir, up, fitMm?, fov?, zoom?}, planes?: [{z, color?, width?, sheet?, fill?, cut?}], width?, height?, transparent?}
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { extname, join, normalize, resolve } from 'node:path';
+import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PKG = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -85,6 +85,7 @@ for (const j of jobs) {
     window.cortexart.setPlanes(x.planes ?? []);
   }, j);
   const b64 = await page.evaluate(([w, h, t]) => window.cortexart.exportPNGBase64(w, h, t), [j.width ?? 1000, j.height ?? 1000, j.transparent ?? true]);
+  mkdirSync(dirname(j.out), { recursive: true });
   writeFileSync(j.out, Buffer.from(b64, 'base64'));
   console.log(`${j.out} ${Date.now() - t0} ms`);
 }
