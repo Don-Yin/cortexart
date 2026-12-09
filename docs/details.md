@@ -27,6 +27,8 @@ The mesh is centred and scaled for display only; the input coordinates are never
   ([exp_001](../experiments/exp_001_style_overlap/README.md)); run it again after adding one.
 - MolArt's `davinci`, `schiele` and `klimt`, unchanged. MolArt's other styles colour by protein chain or lose the
   folds, so cortexart does not offer them.
+- Any of the above in one colour, as `vesalius@#7c3aed`: every pixel keeps its lightness and takes the colour's hue,
+  full strength at the colour's own lightness and fading towards white and black (`recoloured` in `brain.ts`).
 
 To add a style, add a `makeStyle({...})` to a theme file. To build one theme alone while working on it:
 `CORTEXART_STYLES=src/styles/<theme>.ts CORTEXART_DIST=dist-theme node external/molart/node_modules/vite/bin/vite.js build --config vite.config.mjs`,
@@ -57,8 +59,8 @@ uses the Metal GPU, about 0.3 s for a 1000 x 1000 frame; elsewhere SwiftShader (
 ## Demo page
 
 Opened without `?mesh=`, the page is a demo: pick a style from the gallery (every style, grouped by theme: down the
-right side of a wide window, a strip along the bottom of a phone) or any colour, and turn the brain (drag, pinch,
-scroll). `python scripts/demo_site.py` downloads the MNI152 2009c template from TemplateFlow once, writes the
+right side of a wide window, a strip along the bottom of a phone), optionally one colour to draw it in, and turn
+the brain (drag, pinch, scroll). `python scripts/demo_site.py` downloads the MNI152 2009c template from TemplateFlow once, writes the
 web mesh (80,000 vertices, with the template's licence) and one thumbnail per style into `src/public/`, and redraws
 `docs/assets/styles.jpg`. After a build, `dist/` is the whole static site; `.github/workflows/pages.yml` publishes it.
 `node scripts/single-file.mjs dist demo.html` packs it into one HTML file that opens offline.

@@ -49,7 +49,8 @@ VIEWS = {
 def job(folder, out, *, tone="quartz", view="story", fit_mm=None, fov=12, zoom=1.0, planes=(), lit=None,
         plane_style="lines", size=(1000, 1000), transparent=True):
     """One render request. tone: a frosted tone (quartz, common, subject, tissue, amber, obsidian, glass), any other
-    style id (cortexart.styles()), "#RRGGBB", or {"deep", "body", "lite", "frost"} hex colours. Grey quartz for a generic
+    style id (cortexart.styles()), "#RRGGBB", {"deep", "body", "lite", "frost"} hex colours, or a style in one colour as
+    "vesalius@#7c3aed". Grey quartz for a generic
     brain; blue common and green subject only to mark a brain in common (MNI) or subject space. planes: world z (mm),
     drawn in PLANE_STYLES[plane_style], the one at index `lit` highlighted."""
     v = dict(VIEWS[view]) if isinstance(view, str) else dict(view)

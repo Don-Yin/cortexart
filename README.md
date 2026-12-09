@@ -28,7 +28,7 @@ rgba = cortexart.render(folder, "brain.png", tone="vesalius", view="left", size=
 
 | argument | values |
 | --- | --- |
-| `tone` | `quartz` (default), any style above (`cortexart.styles()`), `#RRGGBB` |
+| `tone` | `quartz` (default), any style above (`cortexart.styles()`), `#RRGGBB`, a style in one colour (`vesalius@#7c3aed`) |
 | `view` | `left`, `right`, `top`, `front`, `left-front`, `story`, or `{"dir": [x, y, z], "up": [0, 0, 1]}` |
 | `fit_mm` | half the picture height in mm, so pictures share one scale |
 | `planes`, `lit` | axial cut planes (world z, mm), one of them lit in orange |

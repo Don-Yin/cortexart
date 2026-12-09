@@ -1,4 +1,5 @@
-// The demo page: pick a style or a colour and turn the brain (MolArt's trackball: drag, pinch or scroll).
+// The demo page: pick a style, optionally one colour to draw it in, and turn the brain (MolArt's trackball: drag,
+// pinch or scroll).
 // page.ts mounts it only when the page is opened without ?mesh= (by a person); headless renders never load it.
 // Every style is in one list, grouped by theme: a gallery down the right side of a wide window, and on a phone one
 // strip along the bottom with the themes above it as jump links.
@@ -22,8 +23,10 @@ const CSS = `
 .ca-icon { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1px solid var(--border);
   border-radius: var(--radius); background: var(--bg); color: var(--fg); cursor: pointer; padding: 0; }
 .ca-icon:hover { background: var(--hover); }
+.ca-icon[hidden] { display: none; }
 .ca-icon input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.ca-icon .ca-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border); }
+.ca-icon .ca-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border);
+  background: conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); }   /* no colour picked */
 .ca-panel { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; background: var(--bg);
   border-top: 1px solid var(--border); pointer-events: auto; }
 .ca-tabs, .ca-list { display: flex; overflow-x: auto; scrollbar-width: none; }
@@ -67,12 +70,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
   e.textContent = text;
   return e;
 };
-/** lucide rotate-ccw at 18 px, stroke 1.5 */
-function resetIcon() {
+/** a lucide icon at 18 px, stroke 1.5 */
+function icon(paths: string[]) {
   const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   for (const [k, v] of Object.entries({ width: '18', height: '18', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
     'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
-  for (const d of ['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5']) {
+  for (const d of paths) {
     const p = document.createElementNS(ns, 'path');
     p.setAttribute('d', d);
     svg.append(p);
@@ -89,14 +92,16 @@ export function mount(api: Api) {
   const top = el('div', 'ca-top'), about = el('div', 'ca-about'), tools = el('div', 'ca-tools');
   const name = el('p', 'ca-name');
   about.append(name);
-  const reset = el('button', 'ca-icon');
-  reset.append(resetIcon());
+  const reset = el('button', 'ca-icon'), own = el('button', 'ca-icon');
+  reset.append(icon(['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5']));   // rotate-ccw
   reset.setAttribute('aria-label', 'reset view');
+  own.append(icon(['M18 6 6 18', 'm6 6 12 12']));   // x
+  own.setAttribute('aria-label', 'the style\'s own colours');
   const colour = el('label', 'ca-icon'), swatch = el('span', 'ca-swatch');
   const input = Object.assign(document.createElement('input'), { type: 'color', value: '#7c3aed' });
-  input.setAttribute('aria-label', 'any colour');
+  input.setAttribute('aria-label', 'draw the style in one colour');
   colour.append(swatch, input);
-  tools.append(colour, reset);
+  tools.append(own, colour, reset);
   top.append(about, tools);
 
   // every style, grouped by theme; on a phone the themes above the strip jump to their group and follow its scrolling
@@ -104,10 +109,13 @@ export function mount(api: Api) {
   tabs.setAttribute('aria-label', 'themes');
   const chips: HTMLButtonElement[] = [], groups: [HTMLElement, HTMLElement][] = [];
   let jumped: [HTMLElement, HTMLElement] | undefined;   // a tapped theme stays current until the strip is touched
-  const select = (spec: string) => {
-    api.setTone(spec);
-    name.textContent = api.describe(spec).label;
-    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.spec === spec));
+  let style = api.themes[0][1][0], tint = '';   // the style, and the one colour it is drawn in ('': its own)
+  const show = () => {
+    api.setTone(tint ? `${style}@${tint}` : style);
+    name.textContent = api.describe(style).label;
+    for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.spec === style));
+    swatch.style.background = tint;   // '': the stylesheet's colour wheel
+    own.hidden = !tint;
   };
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   for (const [theme, ids] of api.themes) {
@@ -123,7 +131,7 @@ export function mount(api: Api) {
       img.onerror = () => img.remove();
       c.append(img, el('span', '', spec));   // the id, as code passes it (tone=...)
       c.title = api.describe(spec).label;
-      c.onclick = () => select(spec);
+      c.onclick = () => { style = spec; show(); };
       chips.push(c);
       group.append(c);
     }
@@ -157,8 +165,8 @@ export function mount(api: Api) {
   document.body.append(ui);
   spy();
 
-  swatch.style.background = input.value;
-  input.oninput = () => { swatch.style.background = input.value; select(input.value); };
+  input.oninput = () => { tint = input.value; show(); };
+  own.onclick = () => { tint = ''; show(); };
   // Fit the brain (seen from the left about 180 mm wide and 160 mm tall) in the room the controls leave. The camera
   // aims at the canvas centre (the canvas ends where a side panel begins), so the room above and below that centre
   // is what the brain may use.
@@ -173,5 +181,5 @@ export function mount(api: Api) {
   reset.onclick = fit;
   addEventListener('resize', fit);
   fit();
-  select(api.themes[0][1][0]);
+  show();
 }

@@ -76,6 +76,26 @@ float brainLight(Surface s){ return clamp(brainWrap(s) * (1.0 - 0.82 * brainRece
 float brainRim(Surface s){ return 1.0 - clamp(dot(s.n, s.v), 0.0, 1.0); }   // 0 facing the viewer .. 1 at the outline
 `;
 
+/** A style drawn in one colour: every pixel keeps its lightness and takes the hue of `hex`, with the colour's full
+ * strength at its own lightness, fading towards white and black (computed in OKLab). */
+export function recoloured(style: ArtStyle, hex: string): ArtStyle {
+  return { ...style, id: `${style.id}@${hex}`, surfaceGLSL: /* glsl */ `
+#define shadeSurface caOwnColours
+${style.surfaceGLSL}
+#undef shadeSurface
+vec3 caOklab(vec3 c){
+  vec3 lms = pow(max(mat3(0.4122, 0.2119, 0.0883, 0.5363, 0.6807, 0.2817, 0.0514, 0.1074, 0.6300) * c, 0.0), vec3(1.0 / 3.0));
+  return mat3(0.2105, 1.9780, 0.0259, 0.7936, -2.4286, 0.7828, -0.0041, 0.4506, -0.8087) * lms;
+}
+vec3 shadeSurface(Surface s){
+  float L = clamp(caOklab(caOwnColours(s)).x, 0.0, 1.0);
+  vec3 t = caOklab(lin(${glslVec(hex)}));
+  float m = L < t.x ? L / max(t.x, 1e-3) : (1.0 - L) / max(1.0 - t.x, 1e-3);
+  vec3 lms = mat3(1.0, 1.0, 1.0, 0.3963, -0.1056, -0.0895, 0.2158, -0.0639, -1.2915) * vec3(L, t.yz * pow(m, 0.8));
+  return max(mat3(4.0767, -1.2684, -0.0042, -3.3077, 2.6098, -0.7034, 0.2310, -0.3413, 1.7076) * (lms * lms * lms), 0.0);
+}` };
+}
+
 /** One of cortexart's own styles: opaque unless `wax` is given; `glsl` defines vec3 shadeSurface(Surface s) (linear rgb). */
 export function makeStyle(o: { id: string; label: string; technique: string; glsl: string; ink?: Partial<InkParams>;
   wax?: ArtStyle['wax']; translucency?: number }): ArtStyle {

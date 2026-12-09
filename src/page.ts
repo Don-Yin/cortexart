@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { MolartRenderer } from '@molart/renderer/renderer';
 import { allStyles, getStyle, registerStyle } from '@molart/art/registry';
-import { PRESETS, brainStyle, rgb, toneFromHex, type Tone, type V3 } from './styles/brain';
+import { PRESETS, brainStyle, recoloured, rgb, toneFromHex, type Tone, type V3 } from './styles/brain';
 import { STYLES, THEMES } from './styles/index';
 interface Meta { scale: number; centre_mm: V3; bbox_mm: [V3, V3]; groups: number; vertices: number; triangles: number }
 interface View { dir: V3; up: V3; fitMm?: number; fov?: number; zoom?: number }
@@ -24,8 +24,15 @@ for (const [k, t] of Object.entries(PRESETS)) registerStyle(brainStyle(`brain-${
 for (const s of STYLES) registerStyle(s);
 const NAMED = [...STYLES.map((s) => s.id), ...MOLART_KEPT];
 
-/** Style id for a preset name, a #RRGGBB colour or an explicit tone {deep, body, lite, frost} (registered on first use). */
+/** Style id for a preset name, a #RRGGBB colour, an explicit tone {deep, body, lite, frost}, or any of the named ones
+ * drawn in one colour, as "vesalius@#7c3aed" (registered on first use). */
 function styleFor(spec: string | Tone): string {
+  const at = typeof spec === 'string' ? spec.match(/^([^@]+)@(#[0-9a-fA-F]{6})$/) : null;
+  if (at) {
+    const id = `${styleFor(at[1])}@${at[2].toLowerCase()}`;
+    if (!allStyles().some((s) => s.id === id)) registerStyle(recoloured(getStyle(styleFor(at[1])), at[2].toLowerCase()));
+    return id;
+  }
   if (typeof spec === 'object') {
     const key = JSON.stringify(spec);
     let h = 2166136261;
@@ -36,7 +43,7 @@ function styleFor(spec: string | Tone): string {
   }
   if (PRESETS[spec]) return `brain-${spec}`;
   if (NAMED.includes(spec)) return spec;
-  if (!/^#[0-9a-fA-F]{6}$/.test(spec)) throw new Error(`tone must be one of ${[...Object.keys(PRESETS), ...NAMED].join(', ')} or #RRGGBB, got ${spec}`);
+  if (!/^#[0-9a-fA-F]{6}$/.test(spec)) throw new Error(`tone must be one of ${[...Object.keys(PRESETS), ...NAMED].join(', ')}, #RRGGBB or <name>@#RRGGBB, got ${spec}`);
   const id = `brain-${spec.slice(1).toLowerCase()}`;
   if (!allStyles().some((s) => s.id === id)) registerStyle(brainStyle(id, toneFromHex(spec)));
   return id;
